@@ -1,6 +1,7 @@
 #include <iostream>
 
 int main () {
-    std::cout << "Hello Honse!\n" << std::endl;
+    std::cout << "Hello Honse!" << std::endl;
     return 0;
 }
+
