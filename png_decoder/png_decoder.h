@@ -3,12 +3,15 @@ an image our program can use (defined in the image class)
 */
 #pragma once
 #include "../image/image.h"
+#include <string>
 
 class png_decoder {
     public:
-        // png_decoder();
+        png_decoder();
 
+        image decode_png(const std::string& path); //will likely decode the png and load it in
     private:
-        image decode_png(); //will likely decode the png and load it in
+        //function to read the names and get data length
+        //need a helper function to see how long the data is in a png   
 };
 
