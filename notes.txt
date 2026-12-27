@@ -1,0 +1,10 @@
+PNG always starts with 89 50 4e 47 0d 0a 1a 0a in hex => (?? P N G ?? ?? ?? ??)
+so you can verify that to make sure it's a valid png file
+
+you can run xxd test_files/puzzle.png | head -20 to see the encodings of the png
+the actual data in a png is like 
+[length (4bytes), name (4bytes), data (length bytes), CRC 4bytes] and then it repeats
+so we can traverse a png file like that to decode useful info from it 😎
+
+you can run xxd test_files/puzzle.png | tail -3 to see the end of a png file
+we know to stop traversing when we see the IEND name

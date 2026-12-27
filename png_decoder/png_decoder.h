@@ -4,6 +4,7 @@ an image our program can use (defined in the image class)
 #pragma once
 #include "../image/image.h"
 #include <string>
+#include <cstdint>
 
 class png_decoder {
     public:
@@ -11,7 +12,17 @@ class png_decoder {
 
         image decode_png(const std::string& path); //will likely decode the png and load it in
     private:
-        //function to read the names and get data length
-        //need a helper function to see how long the data is in a png   
+        //helper function that converts 4 bytes to a usable number
+        uint32_t four_bytes_to_num(const uint8_t four_bytes[4]);
+
+        //helper struct to keep track of an already extracted chunk
+        struct png_chunk {
+            std::string name; //four character string for the name
+            uint32_t length; //lengths in png files are 4 bytes
+        };
+
+        //helper function to extract useful info from png 
+        //(only get the next name and next length every call)
+        png_chunk get_next_name_length();
 };
 

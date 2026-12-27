@@ -2,12 +2,22 @@
 #include "png_decoder.h"
 #include <fstream>
 #include <iostream>
-#include <cstdint>
 
 png_decoder::png_decoder() { //constructor
 
 }
 
+//converts four bytes to a usable number (will likely convert lengths for me)
+uint32_t png_decoder::four_bytes_to_num(const uint8_t four_bytes[4]) {
+    return ((((uint32_t)four_bytes[0])<<8*3) | (((uint32_t)four_bytes[1])<<8*2) | (((uint32_t)four_bytes[2])<<8) | ((uint32_t)four_bytes[3]));
+}
+
+png_decoder::png_chunk png_decoder::get_next_name_length() {
+    return png_chunk{"", 0};
+}
+
+//first we open the file and verify that it's a valid png we can read
+//then we decode some useful info from it
 image png_decoder::decode_png(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
 
@@ -36,9 +46,10 @@ image png_decoder::decode_png(const std::string& path) {
             return image{};
         }
     }
+
+    //helper function to read the names and get data length
     
 
-    
     //TODO return actual image lol
     return image{};
 }
