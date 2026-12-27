@@ -8,3 +8,7 @@ so we can traverse a png file like that to decode useful info from it 😎
 
 you can run xxd test_files/puzzle.png | tail -3 to see the end of a png file
 we know to stop traversing when we see the IEND name
+
+
+
+ideas: can make an app or something lol where people can upload png with button
