@@ -1,7 +1,5 @@
 //definitions for png decoder
 #include "png_decoder.h"
-#include <fstream>
-#include <iostream>
 
 png_decoder::png_decoder() { //constructor
 
@@ -12,8 +10,29 @@ uint32_t png_decoder::four_bytes_to_num(const uint8_t four_bytes[4]) {
     return ((((uint32_t)four_bytes[0])<<8*3) | (((uint32_t)four_bytes[1])<<8*2) | (((uint32_t)four_bytes[2])<<8) | ((uint32_t)four_bytes[3]));
 }
 
-png_decoder::png_chunk png_decoder::get_next_name_length() {
-    return png_chunk{"", 0};
+//helper to get the name and length from chunk
+//NOTE: we leave actually gathering the data for the rest of the decode_png func
+png_decoder::png_chunk png_decoder::get_next_chunk(std::ifstream& file) {
+    if(!file) {
+        std::cerr << "[ERROR] could not get chunk from invalid file" << std::endl;
+        return png_chunk{"", 0};
+    }
+
+    uint8_t length_bytes[4];
+    file.read((char*)length_bytes, sizeof(length_bytes)/sizeof(length_bytes[0]));
+    if(!file) {
+        std::cerr << "[ERROR] could not get length from file chunk" << std::endl;
+        return png_chunk{"", 0};
+    }
+
+    char name_bytes[4];
+    file.read((char*)name_bytes, sizeof(name_bytes)/sizeof(name_bytes[0]));
+    if(!file) {
+        std::cerr << "[ERROR] could not get name from file chunk" << std::endl;
+        return png_chunk{"", 0};
+    }
+
+    return png_chunk{std::string(name_bytes, 4), four_bytes_to_num(length_bytes)};
 }
 
 //first we open the file and verify that it's a valid png we can read
@@ -47,8 +66,29 @@ image png_decoder::decode_png(const std::string& path) {
         }
     }
 
-    //helper function to read the names and get data length
-    
+    //get name and length from image //TODO later also put data into actual image
+    std::string png_info = "";
+    png_chunk curr_chunk = {"", 0};
+    //TODO ring buffer to actually read data and put it somewhere
+    while(curr_chunk.name != "IEND") {
+        curr_chunk = get_next_chunk(file); //get name and length
+        if(!file || curr_chunk.name.empty()) {
+            return image{};
+        }
+        png_info += (curr_chunk.name + " " + std::to_string(curr_chunk.length) + "\n");
+        // file.read(nullptr, curr_chunk.length); //TODO replace from nullptr with ring buf later
+        file.seekg((std::streamoff)curr_chunk.length, std::ios::cur);
+        if(!file) {
+            std::cerr << "[ERROR] skipping chunk data failed at " << curr_chunk.name << std::endl;
+            return image{};
+        }
+        file.seekg(4, std::ios::cur);
+        if(!file) {
+            std::cerr << "[ERROR] skipping chunk crc failed at " << curr_chunk.name << std::endl;
+            return image{};
+        }
+    }
+    std::cout << png_info << std::endl;
 
     //TODO return actual image lol
     return image{};

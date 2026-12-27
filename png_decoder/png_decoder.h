@@ -2,9 +2,11 @@
 an image our program can use (defined in the image class)
 */
 #pragma once
-#include "../image/image.h"
 #include <string>
 #include <cstdint>
+#include <fstream>
+#include <iostream>
+#include "../image/image.h"
 
 class png_decoder {
     public:
@@ -23,6 +25,6 @@ class png_decoder {
 
         //helper function to extract useful info from png 
         //(only get the next name and next length every call)
-        png_chunk get_next_name_length();
+        png_chunk get_next_chunk(std::ifstream& file);
 };
 
