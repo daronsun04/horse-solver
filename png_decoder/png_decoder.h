@@ -26,5 +26,7 @@ class png_decoder {
         //helper function to extract useful info from png 
         //(only get the next name and next length every call)
         png_chunk get_next_chunk(std::ifstream& file);
+
+        void read_chunk_data(std::ifstream& file);
 };
 

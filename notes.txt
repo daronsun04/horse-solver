@@ -9,6 +9,13 @@ so we can traverse a png file like that to decode useful info from it 😎
 you can run xxd test_files/puzzle.png | tail -3 to see the end of a png file
 we know to stop traversing when we see the IEND name
 
-
+The IHDR chunk must appear FIRST. It contains:
+   Width:              4 bytes
+   Height:             4 bytes
+   Bit depth:          1 byte
+   Color type:         1 byte
+   Compression method: 1 byte
+   Filter method:      1 byte
+   Interlace method:   1 byte
 
 ideas: can make an app or something lol where people can upload png with button

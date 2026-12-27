@@ -37,6 +37,7 @@ png_decoder::png_chunk png_decoder::get_next_chunk(std::ifstream& file) {
 
 //first we open the file and verify that it's a valid png we can read
 //then we decode some useful info from it
+//check PNG signature -> check IHDR chunk -> 
 image png_decoder::decode_png(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
 
@@ -69,13 +70,43 @@ image png_decoder::decode_png(const std::string& path) {
     //get name and length from image //TODO later also put data into actual image
     std::string png_info = "";
     png_chunk curr_chunk = {"", 0};
+
+    //IHDR should always appear first once in a png file
+    // uint8_t IHDR_arr[13]; //IHDR should always be 13 bytes in a png otherwise corrupted
+    curr_chunk = get_next_chunk(file);
+    if(!file || curr_chunk.name.empty()) {
+        //error statement already printed in get_next_chunk call
+        return image{};
+    }
+    png_info += (curr_chunk.name + " " + std::to_string(curr_chunk.length) + "\n");
+    if(curr_chunk.name != "IHDR") {
+        std::cerr << "[ERROR] IHDR chunk expected but " << curr_chunk.name << " found instead." << std::endl;
+        return image{};
+    }
+    if(curr_chunk.length != 13) {
+        std::cerr << "[ERROR] IHDR chunk length is not 13 " << std::endl;
+        return image{};
+    }
+    file.seekg((std::streamoff)curr_chunk.length, std::ios::cur); //TODO: change to reading and processing data
+    if(!file) {
+        std::cerr << "[ERROR] skipping chunk data failed at " << curr_chunk.name << std::endl;
+        return image{};
+    }
+    file.seekg(4, std::ios::cur);
+    if(!file) {
+        std::cerr << "[ERROR] skipping chunk crc failed at " << curr_chunk.name << std::endl;
+        return image{};
+    }
+
     //TODO ring buffer to actually read data and put it somewhere
     while(curr_chunk.name != "IEND") {
         curr_chunk = get_next_chunk(file); //get name and length
         if(!file || curr_chunk.name.empty()) {
+            //error statement already printed in get_next_chunk call
             return image{};
         }
         png_info += (curr_chunk.name + " " + std::to_string(curr_chunk.length) + "\n");
+        
         // file.read(nullptr, curr_chunk.length); //TODO replace from nullptr with ring buf later
         file.seekg((std::streamoff)curr_chunk.length, std::ios::cur);
         if(!file) {
@@ -88,7 +119,9 @@ image png_decoder::decode_png(const std::string& path) {
             return image{};
         }
     }
-    std::cout << png_info << std::endl;
+    std::cout << png_info << std::endl; //just prints png info for debugging
+
+
 
     //TODO return actual image lol
     return image{};
