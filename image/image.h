@@ -5,7 +5,7 @@
 
 class image {
     public:
-        // image();
+        image();
     private:
         std::vector<uint8_t> img;
 };

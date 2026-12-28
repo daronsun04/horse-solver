@@ -136,9 +136,8 @@ image png_decoder::decode_png(const std::string& path) {
             return image{};
     }
 
-    std::vector<uint8_t> compressed_IDAT;
+    std::vector<uint8_t> compressed_IDAT; //vector to store all our IDAT data in one place
     int prev_IDAT_vec_size = 0;
-    //TODO ring buffer to actually read data and put it somewhere
     while(curr_chunk.name != "IEND") {
         curr_chunk = get_next_chunk(file); //get name and length
         if(!file || curr_chunk.name.empty()) {
@@ -172,7 +171,8 @@ image png_decoder::decode_png(const std::string& path) {
     std::cout << png_info << std::endl; //just prints png info for debugging
 
     //TODO: deflate, something with IDAT[0] and IDAT[1] compressed 
-
+    
+    //TODO ring buffer to actually read data and put it somewhere
 
     //TODO return actual image lol
     return image{};
