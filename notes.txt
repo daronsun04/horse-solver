@@ -9,6 +9,7 @@ so we can traverse a png file like that to decode useful info from it 😎
 you can run xxd test_files/puzzle.png | tail -3 to see the end of a png file
 we know to stop traversing when we see the IEND name
 
+from https://www.libpng.org/pub/png/spec/1.2/PNG-Chunks.html
 The IHDR chunk must appear FIRST. It contains:
    Width:              4 bytes
    Height:             4 bytes

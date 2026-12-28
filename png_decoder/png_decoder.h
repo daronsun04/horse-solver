@@ -27,6 +27,13 @@ class png_decoder {
         //(only get the next name and next length every call)
         png_chunk get_next_chunk(std::ifstream& file);
 
-        void read_chunk_data(std::ifstream& file);
+        struct IHDR_info {
+            uint32_t width;
+            uint32_t height;
+            uint8_t bit_depth;
+            uint8_t color_type;
+            //for now dont worry about the others
+            uint8_t interlace; //is all the stuff stored out of order and a pain to decode
+        };
 };
 

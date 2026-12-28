@@ -72,7 +72,7 @@ image png_decoder::decode_png(const std::string& path) {
     png_chunk curr_chunk = {"", 0};
 
     //IHDR should always appear first once in a png file
-    // uint8_t IHDR_arr[13]; //IHDR should always be 13 bytes in a png otherwise corrupted
+    uint8_t IHDR_arr[13]; //IHDR should always be 13 bytes in a png otherwise corrupted
     curr_chunk = get_next_chunk(file);
     if(!file || curr_chunk.name.empty()) {
         //error statement already printed in get_next_chunk call
@@ -87,17 +87,57 @@ image png_decoder::decode_png(const std::string& path) {
         std::cerr << "[ERROR] IHDR chunk length is not 13 " << std::endl;
         return image{};
     }
-    file.seekg((std::streamoff)curr_chunk.length, std::ios::cur); //TODO: change to reading and processing data
+    file.read((char*)IHDR_arr, 13); //IHDR always 13
     if(!file) {
-        std::cerr << "[ERROR] skipping chunk data failed at " << curr_chunk.name << std::endl;
+        std::cerr << "[ERROR] reading IHDR data failed at " << curr_chunk.name << std::endl;
         return image{};
     }
     file.seekg(4, std::ios::cur);
     if(!file) {
-        std::cerr << "[ERROR] skipping chunk crc failed at " << curr_chunk.name << std::endl;
+        std::cerr << "[ERROR] skipping IHDR crc failed at " << curr_chunk.name << std::endl;
         return image{};
     }
 
+    IHDR_info ihdr_inf; //store the ihdr info together
+    ihdr_inf.width = four_bytes_to_num(IHDR_arr);
+    ihdr_inf.height = four_bytes_to_num(IHDR_arr+4);
+    ihdr_inf.bit_depth = IHDR_arr[8];
+    ihdr_inf.color_type = IHDR_arr[9];
+    ihdr_inf.interlace = IHDR_arr[12];
+    if(ihdr_inf.interlace) {
+        std::cerr << "[ERROR] interlace detected, not yet supported" << std::endl;
+        return image{};
+    }
+    std::cout << "IHDRdata: width: " << ihdr_inf.width << " height: " << ihdr_inf.height << " bit_depth: " << (int)(ihdr_inf.bit_depth) << " color_type: " << (int)(ihdr_inf.color_type) << std::endl;
+
+    uint8_t num_pixel_channels = 0; //number of channels for pixel data
+    switch (ihdr_inf.color_type) { //check color type byte
+        case 0:
+            std::cerr << "[ERROR] color type not yet supported" << std::endl;
+            return image{};
+        case 2:
+            std::cerr << "[ERROR] color type not yet supported" << std::endl;
+            return image{};
+        case 3:
+            std::cerr << "[ERROR] color type not yet supported" << std::endl;
+            return image{};
+        case 4:
+            std::cerr << "[ERROR] color type not yet supported" << std::endl;
+            return image{};
+        case 6:
+            if(ihdr_inf.bit_depth != 8) {
+                std::cerr << "[ERROR] bit depths other than 8 not yet supported for color type " << (int)(ihdr_inf.color_type) << std::endl;
+                return image{};
+            }
+            num_pixel_channels = 4; //four for R G B followed by an alpha sample
+            break;
+        default:
+            std::cerr << "[ERROR] invalid color type" << std::endl;
+            return image{};
+    }
+
+    std::vector<uint8_t> compressed_IDAT;
+    int prev_IDAT_vec_size = 0;
     //TODO ring buffer to actually read data and put it somewhere
     while(curr_chunk.name != "IEND") {
         curr_chunk = get_next_chunk(file); //get name and length
@@ -107,11 +147,21 @@ image png_decoder::decode_png(const std::string& path) {
         }
         png_info += (curr_chunk.name + " " + std::to_string(curr_chunk.length) + "\n");
         
-        // file.read(nullptr, curr_chunk.length); //TODO replace from nullptr with ring buf later
-        file.seekg((std::streamoff)curr_chunk.length, std::ios::cur);
-        if(!file) {
-            std::cerr << "[ERROR] skipping chunk data failed at " << curr_chunk.name << std::endl;
-            return image{};
+        if(curr_chunk.name == "IDAT") {
+            prev_IDAT_vec_size = compressed_IDAT.size();
+            compressed_IDAT.resize(prev_IDAT_vec_size + curr_chunk.length);
+            file.read((char*)compressed_IDAT.data() + prev_IDAT_vec_size, curr_chunk.length);
+            if(!file) {
+                std::cerr << "[ERROR] reading IDAT chunk data failed at " << curr_chunk.name << std::endl;
+                return image{};
+            }
+            std::cout << "new IDAT size: " << compressed_IDAT.size() << std::endl;
+        } else {
+            file.seekg((std::streamoff)curr_chunk.length, std::ios::cur);
+            if(!file) {
+                std::cerr << "[ERROR] skipping chunk data failed at " << curr_chunk.name << std::endl;
+                return image{};
+            }
         }
         file.seekg(4, std::ios::cur);
         if(!file) {
@@ -121,6 +171,7 @@ image png_decoder::decode_png(const std::string& path) {
     }
     std::cout << png_info << std::endl; //just prints png info for debugging
 
+    //TODO: deflate, something with IDAT[0] and IDAT[1] compressed 
 
 
     //TODO return actual image lol
