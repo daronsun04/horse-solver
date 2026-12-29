@@ -1,15 +1,15 @@
 #include "../png_decoder/png_decoder.h"
 #include "../bit_reader/bit_reader.h"
 #include "../huffman/huffman.h"
+#include "../inflate/inflate.h"
 
-bool test_read_png() {
+void test_read_png() {
     png_decoder myFirstDecoder;
     myFirstDecoder.decode_png("test_files/puzzle.png"); //should print nothing
     myFirstDecoder.decode_png("test_files/puzzle2.png"); //should print nothing
     myFirstDecoder.decode_png("test_files/tiny.txt"); //should be too small
     myFirstDecoder.decode_png("test_horse.sh"); //should not be valid png
     myFirstDecoder.decode_png("test_files/cut.png");
-    return 1; //TODO make these tests self checking
 }
 
 bool test_bit_reader() {
@@ -56,15 +56,23 @@ bool test_huffman() {
     return 1;
 }
 
+void test_inflate_fails_cleanly() {
+    inflate myFirstInflater = inflate({0x78, 0x5e, 0xec, 0xdd, 0x79, 0x7c, 0x54, 0xd5, 0xfd, 0xff, 0xf1});
+    myFirstInflater.decompress();
+}
+
 int main() {
-    if (!test_read_png()) {
-        std::cerr << "[FAIL] test_read_png failed" << std::endl;
-        return 1;
-    }
     if (!test_bit_reader()) {
         std::cerr << "[FAIL] test_bit_reader failed" << std::endl;
         return 1;
     }
-    std::cout << "[PASS] test horse pass" << std::endl;
+    std::cout << "[PASS] test horse pass self checking tests\n" << std::endl;
+
+    std::cout << "running manual tests...\n" << std::endl;
+    std::cout << "\nrunning test read png: " << std::endl;
+    test_read_png();
+    std::cout << "\nrunning test inflate fails cleanly: " << std::endl;
+    test_inflate_fails_cleanly();
+
     return 0;
 }

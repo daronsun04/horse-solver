@@ -1,5 +1,6 @@
 //definitions for png decoder
 #include "png_decoder.h"
+#include "../inflate/inflate.h"
 
 png_decoder::png_decoder() { //constructor
 
@@ -170,6 +171,10 @@ image png_decoder::decode_png(const std::string& path) {
     }
     std::cout << "\n^png chunk info: " << png_info << std::endl; //just prints png info for debugging
 
+    //inflate compressed data?
+    inflate png_inflate = inflate(compressed_IDAT);
+    png_inflate.decompress();
+    
     //TODO: deflate, something with IDAT[0] and IDAT[1] compressed 
     
     //TODO ring buffer to actually read data and put it somewhere

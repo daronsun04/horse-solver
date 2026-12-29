@@ -24,5 +24,16 @@ huffman needs a 1. flat list of symbols,
 2. a small table indexed by bit length:
 (smallest bit length that is actually a valid code, how many valid codes exist at that bit length, and the start index of that length's symbols in the symbol list)
 
+for the inflate step, we read 
+1 bit (last block?), 2 bits (block type), 5 bits (main code lengths minus 257?), 5 bits (distance code lengths minus 1?), 4 bits ("code length" lengths, minus 4)
+
+
+
+
+
+
+
+
+
 
 ideas: can make an app or something lol where people can upload png with button
