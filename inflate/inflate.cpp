@@ -16,6 +16,8 @@ const uint8_t num_code_length_codes = 19; //there are always 19 code length code
 const uint8_t code_length_order[num_code_length_codes] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
 const uint8_t code_length_bits = 3; //always read 3 bits per code length
 
+const uint16_t hlit_end_of_block = 256;
+
 inflate::inflate(const std::vector<uint8_t>& compressed_data) 
     : inflate_bit_reader(compressed_data){
 }
@@ -103,14 +105,29 @@ std::vector<uint8_t> inflate::decompress() {
 
     //now we want to actually fill our decompressed bytes and return it
     //our current symbol lengths are made of the hlit huffman chunk and the hdist huffman chunk
-    if(symbols.size() != hlit + hdist) { //safety check
-        std::cerr << "[ERROR] hlit and hdist did not come out correctly" << std::endl;
-    }
     //note: the reason we have to split after is because the spec allows runs to cross boundaries between the two lists
     std::vector<uint16_t> hlit_symbols(symbols.begin(), symbols.begin()+hlit);
     //we don't include the last element
-    std::vector<uint16_t> hdist_symbols(symbols.begin()+hlit, symbols.end());
+    std::vector<uint16_t> hdist_symbols(symbols.begin()+hlit, symbols.begin() + hlit + hdist);
+    //make huffman of the two 
+    huffman hlit_huffman(hlit_symbols);
+    huffman hdist_huffman(hdist_symbols);
 
-    
+    //stop hlit decoding when we get an endof block marker
+    uint16_t curr_hlit_symb = 0;
+    while(curr_hlit_symb != hlit_end_of_block) {
+        curr_hlit_symb = hlit_huffman.decode_next_symbol(inflate_bit_reader);
+        if(curr_hlit_symb == 65535) {
+            std::cerr << "[ERROR] invalid hlit symbol" << std::endl;
+            return std::vector<uint8_t>();
+        }
+        if(curr_hlit_symb < hlit_end_of_block) {
+            //byte to write
+            decompressed_bytes.push_back((uint8_t)(curr_hlit_symb));
+        } else if (curr_hlit_symb > hlit_end_of_block) {
+            
+        }
+    }
+
     return std::vector<uint8_t>();
 }
