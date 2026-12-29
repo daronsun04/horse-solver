@@ -101,6 +101,15 @@ std::vector<uint8_t> inflate::decompress() {
     }
     std::cout << std::endl;
 
+    //now we want to actually fill our decompressed bytes and return it
+    //our current symbol lengths are made of the hlit huffman chunk and the hdist huffman chunk
+    if(symbols.size() != hlit + hdist) { //safety check
+        std::cerr << "[ERROR] hlit and hdist did not come out correctly" << std::endl;
+    }
+    //note: the reason we have to split after is because the spec allows runs to cross boundaries between the two lists
+    std::vector<uint16_t> hlit_symbols(symbols.begin(), symbols.begin()+hlit);
+    //we don't include the last element
+    std::vector<uint16_t> hdist_symbols(symbols.begin()+hlit, symbols.end());
 
     
     return std::vector<uint8_t>();
