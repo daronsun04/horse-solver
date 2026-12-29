@@ -1,0 +1,47 @@
+#include "../png_decoder/png_decoder.h"
+#include "../bit_reader/bit_reader.h"
+
+bool test_read_png() {
+    png_decoder myFirstDecoder;
+    myFirstDecoder.decode_png("test_files/puzzle.png"); //should print nothing
+    myFirstDecoder.decode_png("test_files/puzzle2.png"); //should print nothing
+    myFirstDecoder.decode_png("test_files/tiny.txt"); //should be too small
+    myFirstDecoder.decode_png("test_horse.sh"); //should not be valid png
+    myFirstDecoder.decode_png("test_files/cut.png");
+    return 1; //TODO make these tests self checking
+}
+
+bool test_bit_reader() {
+    std::vector<uint8_t> test_bytes = {0xec, 0xdd};
+    bit_reader myFirstBitReader(test_bytes);
+    uint32_t myFirstVal = myFirstBitReader.read_bits(6);
+    uint32_t mySecondVal = myFirstBitReader.read_bits(4);
+    if(myFirstVal != 44) {
+        return 0;
+    }
+    if(mySecondVal != 7) {
+        return 0;
+    }
+
+    std::vector<uint8_t> more_test_bytes = {0xec};
+    bit_reader mySecondBitReader(more_test_bytes);
+    uint32_t myThirdValue = mySecondBitReader.read_bits(8);
+    if(mySecondBitReader.is_out_of_data() || myThirdValue != 236) {
+        return 0;
+    }
+
+    return 1;
+}
+
+int main() {
+    if (!test_read_png()) {
+        std::cerr << "[FAIL] test_read_png failed" << std::endl;
+        return 1;
+    }
+    if (!test_bit_reader()) {
+        std::cerr << "[FAIL] test_bit_reader failed" << std::endl;
+        return 1;
+    }
+    std::cout << "[PASS] test horse pass" << std::endl;
+    return 0;
+}
