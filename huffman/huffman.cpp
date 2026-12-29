@@ -2,7 +2,7 @@
 
 huffman::huffman(const std::vector<uint16_t>& code_lengths) {
     uint32_t symbol_vec_size = 0;
-    for(int i = 0; i<code_lengths.size(); i++) {
+    for(uint16_t i = 0; i<code_lengths.size(); i++) {
         uint16_t len = code_lengths[i];
         if(len > 0 && len <= max_code_length) {
             count[len] += 1;

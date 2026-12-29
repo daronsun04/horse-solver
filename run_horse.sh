@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-set -euo pipefail #exit on error, unset variables, or failed pipeline commands
+set -euo pipefail
 
-#compiles all .cpp files with C++20
-g++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined main.cpp png_decoder/*.cpp -o horse
+mapfile -d '' cpp_files < <(find . -path './test_files' -prune -o -name '*.cpp' -print0)
+
+g++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined "${cpp_files[@]}" -o horse
 ./horse
