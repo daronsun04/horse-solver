@@ -29,7 +29,7 @@ huffman::huffman(const std::vector<uint16_t>& code_lengths) {
     std::vector<uint16_t> placed(max_code_length + 1, 0);
     symbols.resize(symbol_vec_size);
     //i guess in our case i is just our symbols
-    for(uint16_t i = 0; i<(uint16_t)(code_lengths.size()); i++) {
+    for(uint16_t i = 0; i<code_lengths.size(); i++) {
         uint16_t len = code_lengths[i];
         if(len > 0 && len <= max_code_length) {
             uint16_t pos = start_index[len] + placed[len]; //position in the symbol table for current symbol
