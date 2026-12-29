@@ -22,7 +22,7 @@ uint32_t bit_reader::read_bits(uint32_t num_bits) {
             byte_index = byte_index + 1;
         }
     }
-    if(i < num_bits) {
+    if(i < num_bits) { //if our loop ends early we know we're out of data
         out_of_data = 1;   
     }
     return bits_read;
