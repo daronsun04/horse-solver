@@ -4,8 +4,10 @@ this class only knows about huffman codes and a separate piece with hadnle defla
 several of these since each block has its own set of lengths
 */
 #pragma once
+#include "../bit_reader/bit_reader.h"
 #include <cstdint>
 #include <vector>
+#include <iostream>
 
 //size 15 is an arbitrary rule in the deflate spec so our huffman codes only need to be up to 15 size
 const uint8_t max_code_length = 15;
@@ -14,6 +16,7 @@ class huffman {
     public:
         huffman(const std::vector<uint16_t>& code_lengths); //takes an array of code lengths for each symbol like ex: {2 2 2 3 3} for {A B C D E}
 
+        uint16_t decode_next_symbol(bit_reader& IDAT_reader);
     private:
     /*
         the idea feels kind of abstract but offset = code - smallest_code[len]

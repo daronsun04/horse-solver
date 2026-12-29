@@ -168,7 +168,7 @@ image png_decoder::decode_png(const std::string& path) {
             return image{};
         }
     }
-    std::cout << png_info << std::endl; //just prints png info for debugging
+    std::cout << "\n^png chunk info: " << png_info << std::endl; //just prints png info for debugging
 
     //TODO: deflate, something with IDAT[0] and IDAT[1] compressed 
     

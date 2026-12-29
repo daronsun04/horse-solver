@@ -1,5 +1,6 @@
 #include "../png_decoder/png_decoder.h"
 #include "../bit_reader/bit_reader.h"
+#include "../huffman/huffman.h"
 
 bool test_read_png() {
     png_decoder myFirstDecoder;
@@ -30,6 +31,28 @@ bool test_bit_reader() {
         return 0;
     }
 
+    return 1;
+}
+
+bool test_huffman() {
+    huffman table({2, 2, 2, 3, 3});
+    bit_reader reader({0x2e});
+    uint16_t sym1 = table.decode_next_symbol(reader);
+    uint16_t sym2 = table.decode_next_symbol(reader);
+    uint16_t sym3 = table.decode_next_symbol(reader);
+
+    if(sym1!= 1) {
+        std::cerr << "[FAIL] first symbol: got " << sym1 << ", expected 1" << std::endl;
+        return 0;
+    }
+    if(sym2!=3) {
+        std::cerr << "[FAIL] second symbol: got " << sym2 << ", expected 3" << std::endl;
+        return 0;
+    }
+    if(sym3!= 2) {
+        std::cerr << "[FAIL] third symbol: got " << sym3 << ", expected 2" << std::endl;
+        return 0;
+    }
     return 1;
 }
 

@@ -39,3 +39,31 @@ huffman::huffman(const std::vector<uint16_t>& code_lengths) {
         }
     }
 }
+
+//returns one symbol at a time (symbol reader)
+uint16_t huffman::decode_next_symbol(bit_reader& IDAT_reader) {
+    uint32_t curr_code = 0;
+    uint32_t curr_bit = 0;
+    uint16_t code_len = 0;
+    uint16_t error_val = 65535;
+
+    while(code_len < max_code_length) {
+        curr_bit = IDAT_reader.read_bits(1); //read one bit
+        if(IDAT_reader.is_out_of_data()) {
+            std::cerr << "[ERROR] symbol reader cannot read any more bits" << std::endl;
+            return error_val; //arbitrary error value
+        }
+        curr_code = (curr_code << 1);
+        curr_code |= curr_bit;
+        code_len++; 
+
+        //the abstract idea from the .h
+        uint16_t code_offset = curr_code - smallest_code[code_len];
+        if(code_offset < count[code_len]) {
+            return symbols[start_index[code_len] + code_offset];
+        }
+    }
+
+    std::cerr << "[ERROR] invalid code (exceeded max length)" << std::endl;
+    return error_val;
+}
