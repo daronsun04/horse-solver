@@ -19,4 +19,10 @@ The IHDR chunk must appear FIRST. It contains:
    Filter method:      1 byte
    Interlace method:   1 byte
 
+deflate: https://zlib.net/feldspar.html
+huffman needs a 1. flat list of symbols, 
+2. a small table indexed by bit length:
+(smallest bit length that is actually a valid code, how many valid codes exist at that bit length, and the start index of that length's symbols in the symbol list)
+
+
 ideas: can make an app or something lol where people can upload png with button
