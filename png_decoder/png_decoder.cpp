@@ -25,33 +25,75 @@ uint8_t paeth_predictor(int a, int b, int c) {
     return (uint8_t)c;
 }
 
-std::vector<uint8_t> reverse_row_filters(const std::vector<uint8_t>& decompressed, size_t width, size_t height, size_t bytes_per_pixel) {
+std::vector<uint8_t> png_decoder::reverse_row_filters(const std::vector<uint8_t>& decompressed, size_t width, size_t height, size_t bytes_per_pixel) {
     if(bytes_per_pixel == 0) {
         std::cerr << "[ERROR] bytes per pixel must be non zero" << std::endl;
         return std::vector<uint8_t>();
     }
+    if(height == 0) {
+        std::cerr << "[ERROR] height must be non zero" << std::endl;
+        return std::vector<uint8_t>();
+    }
+    if(width == 0) {
+        std::cerr << "[ERROR] width must be non zero" << std::endl;
+        return std::vector<uint8_t>();
+    }
+
     //how long is the stored row?
     const size_t row_bytes = width * bytes_per_pixel;
+    const size_t stored_row_bytes = 1 + row_bytes; //there is an additional filter byte at the beginning of each row
     
-    //TODO there's another thing in the stored row length
-
     //check decompressed.size() is what we expect
-
+    //safety check for the input //is there a better way to do this so we don't overflow? 
+    //expected size is stored_row_bytes * height but since i fear overflow we will divide instead by height
+    if(decompressed.size()/height != stored_row_bytes || (decompressed.size()%height) != 0) {
+        std::cerr << "[ERROR] decompressed size does not match expected input size" << std::endl;
+        return std::vector<uint8_t>();
+    }
+    
     //make the output vector, already full size
+    const size_t output_size = row_bytes * height;
+    std::vector<uint8_t> output_vector(output_size, 0);
 
-    //for each row r
+    for(size_t r = 0; r<height; r++) {
         //read this row's filter byte
-
-        //for each color byte i in the row
+        const uint8_t filter_type = decompressed[r*stored_row_bytes]; //get the first byte of the row
+        
+        for(size_t i = 0; i<row_bytes; i++) {
             //get the stored value from decompressed
-
+            const uint8_t x = decompressed[r*stored_row_bytes+1+i]; //skip the filter byte and go through data
+            
+            const size_t output_spot = r*row_bytes + i;
             //find a (0 if this is the first pixel)
+            const uint8_t a = (i>=bytes_per_pixel) ? output_vector[output_spot-bytes_per_pixel] : 0;
             //find b (0 if this is the first row)
+            const uint8_t b = (r>0) ? output_vector[output_spot-row_bytes] : 0;
+            //find c 
+            const uint8_t c = (r>0 && i>=bytes_per_pixel) ? output_vector[output_spot-row_bytes - bytes_per_pixel] : 0;
 
             //add the right one, depending on the filter
+            uint8_t recon_func = 0;
+            switch(filter_type) {
+                case 0: recon_func = x;
+                    break;
+                case 1: recon_func = x+a;
+                    break;
+                case 2: recon_func = x+b;
+                    break;
+                case 3: recon_func = x + ((a+b) / 2); //technically is floor (a+b /2) but since integer division we're fine
+                    break;
+                case 4: recon_func = x + paeth_predictor(a, b, c);
+                    break;
+                default:
+                    std::cerr << "[ERROR] invalid filter type read" << std::endl;
+                    return std::vector<uint8_t>();
+            }
+
             //save it in the output
-    
-    
+            output_vector[output_spot] = recon_func;
+        }
+    }
+    return output_vector;
 }
 
 //helper to get the name and length from chunk
@@ -216,10 +258,37 @@ image png_decoder::decode_png(const std::string& path) {
 
     //inflate compressed data?
     inflate png_inflate = inflate(compressed_IDAT);
-    png_inflate.decompress();
+    std::vector<uint8_t> decompressed_IDAT = png_inflate.decompress();
     
     //now need to undo the row filters?
+    std::vector<uint8_t> reconstructed = reverse_row_filters(decompressed_IDAT, ihdr_inf.width, ihdr_inf.height, num_pixel_channels); 
+
+    //TODO purely for debug delete when done testing lol
+    std::cout << "TODO remove the following when done testing lol" << std::endl;
+    std::cout << "reconstructed size after filter removal : " << reconstructed.size() << std::endl;
+    std::cout << "printing first 32 bytes: " << std::endl;
+    for(int i = 0; i<32; i++) {
+        std::cout << (int)reconstructed[i] << " ";
+    }
+    std::cout << std::endl;
+
+
+    //for now we will write a temporary PPM
+    std::ofstream out("puzzle.ppm", std::ios::binary);
+    if(!out) {
+        std::cerr << "[ERROR] could not open puzzle.ppm for writing" << std::endl;
+        return image{};
+    }
+    out << "P6\n" << ihdr_inf.width << " " << ihdr_inf.height << "\n255" << std::endl;
+    for(size_t i = 0; i+3 < reconstructed.size(); i+=4) {
+        out.write((const char*)(&reconstructed[i]), 3);
+        if(!out) {
+            std::cerr << "[ERROR] failed while writing to puzzle.ppm" << std::endl;
+            return image{};
+        }
+    }
     
+
 
     //TODO return actual image lol
     return image{};

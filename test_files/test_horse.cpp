@@ -66,6 +66,10 @@ int main() {
         std::cerr << "[FAIL] test_bit_reader failed" << std::endl;
         return 1;
     }
+    if (!test_huffman()) {
+        std::cerr << "[FAIL] test_huffman failed" << std::endl;
+        return 1;
+    }
     std::cout << "[PASS] test horse pass self checking tests\n" << std::endl;
 
     std::cout << "running manual tests...\n" << std::endl;
