@@ -35,5 +35,7 @@ class png_decoder {
             //for now dont worry about the others
             uint8_t interlace; //is all the stuff stored out of order and a pain to decode
         };
+
+        
 };
 

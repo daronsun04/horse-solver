@@ -27,6 +27,15 @@ huffman needs a 1. flat list of symbols,
 for the inflate step, we read 
 1 bit (last block?), 2 bits (block type), 5 bits (main code lengths minus 257?), 5 bits (distance code lengths minus 1?), 4 bits ("code length" lengths, minus 4)
 
+undoing row filters:
+https://www.w3.org/TR/png-3/#9Filters
+c b 
+a x
+Name	Definition
+x	the byte being filtered;
+a	the byte corresponding to x in the pixel immediately before the pixel containing x (or the byte immediately before x, when the bit depth is less than 8);
+b	the byte corresponding to x in the previous scanline;
+c	the byte corresponding to b in the pixel immediately before the pixel containing b (or the byte immediately before b, when the bit depth is less than 8).
 
 
 

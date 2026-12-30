@@ -38,7 +38,7 @@ png_decoder::png_chunk png_decoder::get_next_chunk(std::ifstream& file) {
 
 //first we open the file and verify that it's a valid png we can read
 //then we decode some useful info from it
-//check PNG signature -> check IHDR chunk -> 
+//check PNG signature -> check IHDR chunk -> get compressed idat -> deflate
 image png_decoder::decode_png(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
 
@@ -175,9 +175,8 @@ image png_decoder::decode_png(const std::string& path) {
     inflate png_inflate = inflate(compressed_IDAT);
     png_inflate.decompress();
     
-    //TODO: deflate, something with IDAT[0] and IDAT[1] compressed 
+    //now need to undo the row filters?
     
-    //TODO ring buffer to actually read data and put it somewhere
 
     //TODO return actual image lol
     return image{};
