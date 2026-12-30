@@ -194,7 +194,7 @@ image png_decoder::decode_png(const std::string& path) {
         std::cerr << "[ERROR] interlace detected, not yet supported" << std::endl;
         return image{};
     }
-    std::cout << "IHDRdata: width: " << ihdr_inf.width << " height: " << ihdr_inf.height << " bit_depth: " << (int)(ihdr_inf.bit_depth) << " color_type: " << (int)(ihdr_inf.color_type) << std::endl;
+    // std::cout << "IHDRdata: width: " << ihdr_inf.width << " height: " << ihdr_inf.height << " bit_depth: " << (int)(ihdr_inf.bit_depth) << " color_type: " << (int)(ihdr_inf.color_type) << std::endl;
 
     uint8_t num_pixel_channels = 0; //number of channels for pixel data
     switch (ihdr_inf.color_type) { //check color type byte
@@ -202,8 +202,12 @@ image png_decoder::decode_png(const std::string& path) {
             std::cerr << "[ERROR] color type not yet supported" << std::endl;
             return image{};
         case 2:
-            std::cerr << "[ERROR] color type not yet supported" << std::endl;
-            return image{};
+            if(ihdr_inf.bit_depth != 8) {
+                std::cerr << "[ERROR] bit depths other than 8 not yet supported for color type " << (int)(ihdr_inf.color_type) << std::endl;
+                return image{};
+            }
+            num_pixel_channels = 3; //three for R G B 
+            break;
         case 3:
             std::cerr << "[ERROR] color type not yet supported" << std::endl;
             return image{};
@@ -240,7 +244,7 @@ image png_decoder::decode_png(const std::string& path) {
                 std::cerr << "[ERROR] reading IDAT chunk data failed at " << curr_chunk.name << std::endl;
                 return image{};
             }
-            std::cout << "new IDAT size: " << compressed_IDAT.size() << std::endl;
+            // std::cout << "new IDAT size: " << compressed_IDAT.size() << std::endl;
         } else {
             file.seekg((std::streamoff)curr_chunk.length, std::ios::cur);
             if(!file) {
@@ -254,7 +258,7 @@ image png_decoder::decode_png(const std::string& path) {
             return image{};
         }
     }
-    std::cout << "\n^png chunk info: " << png_info << std::endl; //just prints png info for debugging
+    // std::cout << "\n^png chunk info: " << png_info << std::endl; //just prints png info for debugging
 
     //inflate compressed data?
     inflate png_inflate = inflate(compressed_IDAT);
@@ -262,34 +266,28 @@ image png_decoder::decode_png(const std::string& path) {
     
     //now need to undo the row filters?
     std::vector<uint8_t> reconstructed = reverse_row_filters(decompressed_IDAT, ihdr_inf.width, ihdr_inf.height, num_pixel_channels); 
-
-    //TODO purely for debug delete when done testing lol
-    std::cout << "TODO remove the following when done testing lol" << std::endl;
-    std::cout << "reconstructed size after filter removal : " << reconstructed.size() << std::endl;
-    std::cout << "printing first 32 bytes: " << std::endl;
-    for(int i = 0; i<32; i++) {
-        std::cout << (int)reconstructed[i] << " ";
-    }
-    std::cout << std::endl;
-
-
-    //for now we will write a temporary PPM
-    std::ofstream out("puzzle.ppm", std::ios::binary);
-    if(!out) {
-        std::cerr << "[ERROR] could not open puzzle.ppm for writing" << std::endl;
+    if(reconstructed.empty()) {
+        std::cerr << "[ERROR] image row filter reversal failed " << std::endl;
         return image{};
     }
-    out << "P6\n" << ihdr_inf.width << " " << ihdr_inf.height << "\n255" << std::endl;
-    for(size_t i = 0; i+3 < reconstructed.size(); i+=4) {
-        out.write((const char*)(&reconstructed[i]), 3);
-        if(!out) {
-            std::cerr << "[ERROR] failed while writing to puzzle.ppm" << std::endl;
-            return image{};
+
+    //get pure pixel data and drop the alpha value
+    std::vector<uint8_t> RGB;
+    for(size_t i = 0; i < reconstructed.size(); i++) {
+        if(i%num_pixel_channels < 3) {
+            RGB.push_back(reconstructed[i]);
         }
     }
-    
 
+    //TODO purely for debug delete when done testing lol
+    // std::cout << "TODO remove the following when done testing lol" << std::endl;
+    // std::cout << "reconstructed size after filter removal : " << reconstructed.size() << std::endl;
+    // std::cout << "printing first 32 bytes: " << std::endl;
+    // for(int i = 0; i<32; i++) {
+    //     std::cout << (int)reconstructed[i] << " ";
+    // }
+    // std::cout << std::endl;
 
     //TODO return actual image lol
-    return image{};
+    return image(ihdr_inf.width, ihdr_inf.height, RGB);
 }

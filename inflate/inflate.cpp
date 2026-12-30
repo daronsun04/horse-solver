@@ -40,8 +40,9 @@ inflate::inflate(const std::vector<uint8_t>& compressed_data)
 
 std::vector<uint8_t> inflate::decompress() {
     //first we read the header of the compressed data
-    uint32_t zlib_header = inflate_bit_reader.read_bits(zlib_header_bits); //skip the first 2 bytes (zlib data);
-    
+    // uint32_t zlib_header = inflate_bit_reader.read_bits(zlib_header_bits); //skip the first 2 bytes (zlib data);
+    inflate_bit_reader.read_bits(zlib_header_bits); //unused zlib header just use to skip over
+
     //declare bfinal outside since it's our stopping condition
     uint32_t bfinal = 0;
 
@@ -56,7 +57,7 @@ std::vector<uint8_t> inflate::decompress() {
         uint32_t hlit = hlit_offset + inflate_bit_reader.read_bits(hlit_bits);
         uint32_t hdist = hdist_offset + inflate_bit_reader.read_bits(hdist_bits);
         uint32_t hclen = hclen_offset + inflate_bit_reader.read_bits(hclen_bits);
-        std::cout << "zlib: " << zlib_header << ", bfinal: " << bfinal << ", btype: " << btype << ", hlit: " << hlit << ", hdist: " << hdist << ", hclen: " << hclen << std::endl; 
+        // std::cout << "zlib: " << zlib_header << ", bfinal: " << bfinal << ", btype: " << btype << ", hlit: " << hlit << ", hdist: " << hdist << ", hclen: " << hclen << std::endl; 
         
         //after the header we read hclen# separate 3-bit numbers of bit length
         //and the symbols for these arrive in RFC 1951's permuted order
@@ -65,12 +66,12 @@ std::vector<uint8_t> inflate::decompress() {
             code_length_bit_lengths[code_length_order[i]] = inflate_bit_reader.read_bits(code_length_bits);
         }
 
-        //print elements purely for debug //TODO: comment out when done verifying
-        std::cout << "printing bit lengths (comment out when done testing lol):" << std::endl;
-        for(uint16_t bit_length : code_length_bit_lengths) {
-            std::cout << bit_length << " ";
-        }
-        std::cout << std::endl;
+        // //print elements purely for debug //TODO: comment out when done verifying
+        // std::cout << "printing bit lengths (comment out when done testing lol):" << std::endl;
+        // for(uint16_t bit_length : code_length_bit_lengths) {
+        //     std::cout << bit_length << " ";
+        // }
+        // std::cout << std::endl;
 
         //now that we have our code_lengths per symbol we can FINALLY use the huffman class
         huffman inflate_huffman = huffman(code_length_bit_lengths);
@@ -120,13 +121,13 @@ std::vector<uint8_t> inflate::decompress() {
             }
         }
 
-        //print elements purely for debug //TODO: comment out when done verifying
-        std::cout << "printing symbols size and first 10 symbols (comment out when done testing lol):" << std::endl;
-        std::cout << "symbol size: " << symbols.size() << " first ten: ";
-        for(int i = 0; i<10; i++) {
-            std::cout << symbols[i] << " ";
-        }
-        std::cout << std::endl;
+        // //print elements purely for debug //TODO: comment out when done verifying
+        // std::cout << "printing symbols size and first 10 symbols (comment out when done testing lol):" << std::endl;
+        // std::cout << "symbol size: " << symbols.size() << " first ten: ";
+        // for(int i = 0; i<10; i++) {
+        //     std::cout << symbols[i] << " ";
+        // }
+        // std::cout << std::endl;
 
         //now we want to actually fill our decompressed bytes and return it
         //our current symbol lengths are made of the hlit huffman chunk and the hdist huffman chunk
@@ -188,7 +189,7 @@ std::vector<uint8_t> inflate::decompress() {
         }
     } while (bfinal == 0);
 
-    std::cout << "printing decompressed_bytes size: " << decompressed_bytes.size() << std::endl;
+    // std::cout << "printing decompressed_bytes size: " << decompressed_bytes.size() << std::endl;
 
     return decompressed_bytes;
 }

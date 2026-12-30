@@ -61,6 +61,20 @@ void test_inflate_fails_cleanly() {
     myFirstInflater.decompress();
 }
 
+void test_display_images() {
+    png_decoder myFirstDecoder;
+
+    //case color type = 6, bit depth 8
+    image myFirstImage = myFirstDecoder.decode_png("test_files/puzzle.png");
+    image mySecondImage = myFirstDecoder.decode_png("test_files/puzzle2.png");
+    myFirstImage.display_image_ppm("blocks");
+    mySecondImage.display_image_ppm("bear");
+
+    //case color type = 2, bit depth 8
+    image myThirdImage = myFirstDecoder.decode_png("test_files/puzzle_rgb.png");
+    myThirdImage.display_image_ppm("block_rgb");
+}
+
 int main() {
     if (!test_bit_reader()) {
         std::cerr << "[FAIL] test_bit_reader failed" << std::endl;
@@ -77,6 +91,9 @@ int main() {
     test_read_png();
     std::cout << "\nrunning test inflate fails cleanly: " << std::endl;
     test_inflate_fails_cleanly();
+
+    std::cout << "\nrunning test display images: " << std::endl;
+    test_display_images();
 
     return 0;
 }
