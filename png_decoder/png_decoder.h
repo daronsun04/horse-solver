@@ -36,6 +36,7 @@ class png_decoder {
             uint8_t interlace; //is all the stuff stored out of order and a pain to decode
         };
 
+        std::vector<uint8_t> reverse_row_filters(const std::vector<uint8_t>& decompressed, size_t width, size_t height, size_t bytes_per_pixel);
         
 };
 

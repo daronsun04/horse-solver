@@ -11,6 +11,49 @@ uint32_t png_decoder::four_bytes_to_num(const uint8_t four_bytes[4]) {
     return ((((uint32_t)four_bytes[0])<<8*3) | (((uint32_t)four_bytes[1])<<8*2) | (((uint32_t)four_bytes[2])<<8) | ((uint32_t)four_bytes[3]));
 }
 
+//paeth predictor referenced from from https://www.w3.org/TR/png-3/#9Filters
+uint8_t paeth_predictor(int a, int b, int c) {
+    int p = a + b - c;
+    int pa = abs(p - a);
+    int pb = abs(p - b);
+    int pc = abs(p - c);
+    if(pa <= pb && pa <= pc) {
+        return (uint8_t)a;
+    } else if (pb <= pc) {
+        return (uint8_t)b;
+    } 
+    return (uint8_t)c;
+}
+
+std::vector<uint8_t> reverse_row_filters(const std::vector<uint8_t>& decompressed, size_t width, size_t height, size_t bytes_per_pixel) {
+    if(bytes_per_pixel == 0) {
+        std::cerr << "[ERROR] bytes per pixel must be non zero" << std::endl;
+        return std::vector<uint8_t>();
+    }
+    //how long is the stored row?
+    const size_t row_bytes = width * bytes_per_pixel;
+    
+    //TODO there's another thing in the stored row length
+
+    //check decompressed.size() is what we expect
+
+    //make the output vector, already full size
+
+    //for each row r
+        //read this row's filter byte
+
+        //for each color byte i in the row
+            //get the stored value from decompressed
+
+            //find a (0 if this is the first pixel)
+            //find b (0 if this is the first row)
+
+            //add the right one, depending on the filter
+            //save it in the output
+    
+    
+}
+
 //helper to get the name and length from chunk
 //NOTE: we leave actually gathering the data for the rest of the decode_png func
 png_decoder::png_chunk png_decoder::get_next_chunk(std::ifstream& file) {
