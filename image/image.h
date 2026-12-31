@@ -6,6 +6,14 @@
 #include <fstream>
 #include <string>
 
+struct pixel {
+    uint8_t R;
+    uint8_t G;
+    uint8_t B;
+    uint32_t x_pos;
+    uint32_t y_pos;
+};
+
 class image {
     public:
         image() = default;
@@ -17,4 +25,5 @@ class image {
         std::vector<uint8_t> img;
         uint32_t width = 0;
         uint32_t height = 0;
+
 };
