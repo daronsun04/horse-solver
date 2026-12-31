@@ -12,19 +12,73 @@ grid_finder::grid_finder(const image& im_with_grid) {
     }
     filter_across();
     filter_down();
+
+    get_row_col_counts();
+}
+
+
+const uint16_t lit_threshold = 5; //arbitrary threshold for filter comparison
+const double count_factor = 0.75; //how close the count should be to max to be considered
+void grid_finder::get_row_col_counts() {
+    if(im_height == 0 || im_width == 0) {
+        std::cerr << "[ERROR] image has 0 dimensions" << std::endl;
+        return;
+    }
+
+    row_counts.resize(im_height, 0);
+    col_counts.resize(im_width, 0);
+    for(uint32_t y = 0; y<im_height; y++) {
+        int count_in_row = 0;
+        for(uint32_t x = 0; x<im_width; x++) {
+            if((filtered_down[y*im_width + x]) >= lit_threshold) {
+                count_in_row++;
+            }
+            if((filtered_across[y*im_width + x]) >= lit_threshold) {
+                col_counts[x]++;
+            }
+        }
+        row_counts[y] = count_in_row;
+    }
+
+    const uint32_t max_row_val = *(std::max_element(row_counts.begin(), row_counts.end()));
+    std::cout<< "potential grid rows: ";
+    for(uint32_t r = 0; r<im_height; r++) {
+        if((double)row_counts[r] > max_row_val * count_factor) {
+            std::cout<< " " << r << ", "; 
+            grid_rows.push_back(r);
+        }
+    }
+    std::cout << std::endl;
+    const uint32_t max_col_val = *(std::max_element(col_counts.begin(), col_counts.end()));
+    std::cout<< "potential grid columns: ";
+    for(uint32_t c = 0; c<im_width; c++) {
+        if((double)col_counts[c] > max_col_val * count_factor) {
+            std::cout<< " " << c << ", "; 
+            grid_cols.push_back(c);
+        }
+    }
+    std::cout << std::endl;
+
+    //TODO: let's cover the case where the grid is wrong (can check for even spacing and evict wrong rows or cols)
+    //will come back to this
 }
 
 //note if rgb are equal, that's gray lowkey 
 void grid_finder::display_via_image(const std::vector<uint8_t>& data, const std::string& file_name) {
+    std::vector<uint8_t> tripled = triple_vector(data);
+    image out_image = image(im_width, im_height, tripled);
+    out_image.display_image_ppm(file_name);
+    return;
+}
+
+std::vector<uint8_t> grid_finder::triple_vector(const std::vector<uint8_t>& data) {
     std::vector<uint8_t> tripled(3*data.size(), 0);
     for(size_t i = 0; i<data.size(); i++) {
         tripled[3*i] = data[i]; //R
         tripled[3*i+1] = data[i]; //G
         tripled[3*i+2] = data[i]; //B
     }
-    image out_image = image(im_width, im_height, tripled);
-    out_image.display_image_ppm(file_name);
-    return;
+    return tripled;
 }
 
 std::vector<uint8_t> grid_finder::make_viewable(const std::vector<int16_t>& filtered_data) { 
@@ -40,6 +94,25 @@ void grid_finder::display_steps(const std::string& folder_name) {
     display_via_image(gray_data, folder_name+"/"+"step2a_gray");
     display_via_image(make_viewable(filtered_across), folder_name+"/"+"step2b_across");
     display_via_image(make_viewable(filtered_down), folder_name+"/"+"step2c_down");
+    
+    if(gray_data.empty()) {
+        std::cerr << "[ERROR] gray data empty" << std::endl;
+        return;
+    }
+
+    std::vector<uint8_t> marked_grayscale = triple_vector(gray_data);
+    image marked_grayscale_img = image(im_width, im_height, marked_grayscale);
+    for(uint32_t row : grid_rows) {
+        for(uint32_t x = grid_cols.front(); x <= grid_cols.back(); x++) {
+            marked_grayscale_img.set_pixel(x, row, 255, 0, 0);
+        }
+    }
+    for(uint32_t col : grid_cols) {
+        for(uint32_t y = grid_rows.front(); y <= grid_rows.back(); y++) {
+            marked_grayscale_img.set_pixel(col, y, 255, 0, 0);
+        }
+    }
+    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2d_marked_gray");
 }
 
 void grid_finder::filter_across() { //find vertical features
