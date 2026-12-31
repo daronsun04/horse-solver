@@ -14,8 +14,35 @@ grid_finder::grid_finder(const image& im_with_grid) {
     filter_down();
 
     get_row_col_counts();
+
+    //TODO eventually we want to unwarp a bad picture
+    
+    build_grid();
 }
 
+grid grid_finder::get_grid() {
+    return im_grid;
+}
+
+void grid_finder::build_grid() {
+    if(grid_cols.size() < 2 || grid_rows.size() < 2) {
+        std::cerr << "[ERROR] need at least 2 grid lines in both x and y directions" <<std::endl;
+        return;
+    }
+    im_grid.top_left = {grid_cols[0], grid_rows[0]};
+    im_grid.num_cols = grid_cols.size()-1;
+    im_grid.num_rows = grid_rows.size()-1;
+    double tile_width = ((double)(grid_cols[grid_cols.size()-1] - grid_cols[0]))/im_grid.num_cols;
+    double tile_height = ((double)(grid_rows[grid_rows.size()-1] - grid_rows[0]))/im_grid.num_rows;
+    if(std::abs(tile_height - tile_width) > 1) {
+        std::cerr << "[ERROR] tile height and width differ by more than a pixel" << std::endl;
+        im_grid.num_cols = 0;
+        im_grid.num_rows = 0;
+        im_grid.tile_size = 0;
+        return;
+    } 
+    im_grid.tile_size = tile_width;
+}
 
 const uint16_t lit_threshold = 5; //arbitrary threshold for filter comparison
 const double count_factor = 0.75; //how close the count should be to max to be considered
@@ -84,13 +111,14 @@ std::vector<uint8_t> grid_finder::triple_vector(const std::vector<uint8_t>& data
 std::vector<uint8_t> grid_finder::make_viewable(const std::vector<int16_t>& filtered_data) { 
     std::vector<uint8_t> viewable(filtered_data.size(), 0);
     for(size_t i = 0; i<filtered_data.size(); i++) {
-        int32_t scaled = abs((int32_t)(filtered_data[i])*5); //times 5 to see better
+        int32_t scaled = std::abs((int32_t)(filtered_data[i])*5); //times 5 to see better
         viewable[i] = (uint8_t)(std::min(scaled, 255)); //cap at 255 in case scaled too big
     }
     return viewable;
 }
 
 void grid_finder::display_steps(const std::string& folder_name) {
+    //display grayscale and filtered images
     display_via_image(gray_data, folder_name+"/"+"step2a_gray");
     display_via_image(make_viewable(filtered_across), folder_name+"/"+"step2b_across");
     display_via_image(make_viewable(filtered_down), folder_name+"/"+"step2c_down");
@@ -100,19 +128,44 @@ void grid_finder::display_steps(const std::string& folder_name) {
         return;
     }
 
+    //mark where grid rows and cols were identified
     std::vector<uint8_t> marked_grayscale = triple_vector(gray_data);
     image marked_grayscale_img = image(im_width, im_height, marked_grayscale);
-    for(uint32_t row : grid_rows) {
-        for(uint32_t x = grid_cols.front(); x <= grid_cols.back(); x++) {
-            marked_grayscale_img.set_pixel(x, row, 255, 0, 0);
+    if(!grid_rows.empty() && !grid_cols.empty()) {
+        for(uint32_t row : grid_rows) {
+            for(uint32_t x = grid_cols.front(); x <= grid_cols.back(); x++) {
+                marked_grayscale_img.set_pixel(x, row, 255, 0, 0);
+            }
         }
-    }
-    for(uint32_t col : grid_cols) {
-        for(uint32_t y = grid_rows.front(); y <= grid_rows.back(); y++) {
-            marked_grayscale_img.set_pixel(col, y, 255, 0, 0);
+        for(uint32_t col : grid_cols) {
+            for(uint32_t y = grid_rows.front(); y <= grid_rows.back(); y++) {
+                marked_grayscale_img.set_pixel(col, y, 255, 0, 0);
+            }
         }
     }
     marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2d_marked_gray");
+
+    //mark the middle of the tiles
+    uint32_t im_top_left_x = im_grid.top_left.x;
+    uint32_t im_top_left_y = im_grid.top_left.y;
+    uint32_t grid_num_cols = im_grid.num_cols;
+    uint32_t grid_num_rows = im_grid.num_rows;
+    double grid_tile_size = im_grid.tile_size;
+    for(uint32_t r = 0; r<grid_num_rows; r++) {
+        for(uint32_t c = 0; c<grid_num_cols; c++) {
+            //this will draw a blue x in the middle of the tiles
+            //TODO fix this
+            for(double i = -5; i<5; i++) { //just so it's more visible when we look
+                marked_grayscale_img.set_pixel(x+grid_tile_size/2 + i, y+grid_tile_size/2 + i, 0, 0, 255);
+                marked_grayscale_img.set_pixel(x+grid_tile_size/2 + i, y+grid_tile_size/2 - (i+1), 0, 0, 255);
+            }
+        }
+    }
+    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2e_marked_gray");
+}
+
+point tile_center(uint32_t top_left_x, uint32_t top_left_y, double tile_size, uint32_t row, uint32_t col) {
+    return {(double)(top_left_x)+(double(col)+0.5)*tile_size, (double)(top_left_y)+(double(row)+0.5)*tile_size}
 }
 
 void grid_finder::filter_across() { //find vertical features

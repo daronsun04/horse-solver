@@ -5,11 +5,25 @@
 #include <string>
 #include <algorithm>
 #include <cstdlib>
+#include <cmath>
+
+struct point {
+    uint32_t x;
+    uint32_t y;
+};
+
+struct grid {
+    point top_left; //the top left pixel of our grid
+    double tile_size; //the size of our tile (just the length of one side)
+    uint32_t num_rows; //rows of tiles in grid
+    uint32_t num_cols; //cols of tiles in grid
+};
 
 class grid_finder {
     public:
         grid_finder(const image& im_with_grid);
         void display_steps(const std::string& folder_name);
+        grid get_grid();
     private:
         std::vector<uint8_t> gray_data;
         uint32_t im_width;
@@ -31,10 +45,6 @@ class grid_finder {
         std::vector<uint32_t> grid_rows;
         std::vector<uint32_t> grid_cols;
 
-        struct grid {
-            pixel top_left; //the top left pixel of our grid
-            uint32_t tile_size; //the size of our tile
-            uint32_t num_rows; //rows of tiles in grid
-            uint32_t num_cols; //cols of tiles in grid
-        };
+        void build_grid();
+        grid im_grid = {point{0, 0}, 0, 0, 0};
 };
