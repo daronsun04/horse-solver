@@ -146,26 +146,23 @@ void grid_finder::display_steps(const std::string& folder_name) {
     marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2d_marked_gray");
 
     //mark the middle of the tiles
-    uint32_t im_top_left_x = im_grid.top_left.x;
-    uint32_t im_top_left_y = im_grid.top_left.y;
     uint32_t grid_num_cols = im_grid.num_cols;
     uint32_t grid_num_rows = im_grid.num_rows;
-    double grid_tile_size = im_grid.tile_size;
     for(uint32_t r = 0; r<grid_num_rows; r++) {
         for(uint32_t c = 0; c<grid_num_cols; c++) {
             //this will draw a blue x in the middle of the tiles
-            //TODO fix this
+            point center = im_grid.tile_center(r, c);
             for(double i = -5; i<5; i++) { //just so it's more visible when we look
-                marked_grayscale_img.set_pixel(x+grid_tile_size/2 + i, y+grid_tile_size/2 + i, 0, 0, 255);
-                marked_grayscale_img.set_pixel(x+grid_tile_size/2 + i, y+grid_tile_size/2 - (i+1), 0, 0, 255);
+                marked_grayscale_img.set_pixel(center.x + (double)i, center.y + (double)i, 0, 0, 255);
+                marked_grayscale_img.set_pixel(center.x + (double)i, center.y - ((double)i+1.0), 0, 0, 255);
             }
         }
     }
     marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2e_marked_gray");
 }
 
-point tile_center(uint32_t top_left_x, uint32_t top_left_y, double tile_size, uint32_t row, uint32_t col) {
-    return {(double)(top_left_x)+(double(col)+0.5)*tile_size, (double)(top_left_y)+(double(row)+0.5)*tile_size}
+point grid::tile_center(uint32_t row, uint32_t col) const {
+    return {(uint32_t)((double)(top_left.x)+((double)(col)+0.5)*tile_size), (uint32_t)((double)(top_left.y)+((double)(row)+0.5)*tile_size)};
 }
 
 void grid_finder::filter_across() { //find vertical features

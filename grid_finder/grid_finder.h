@@ -17,6 +17,7 @@ struct grid {
     double tile_size; //the size of our tile (just the length of one side)
     uint32_t num_rows; //rows of tiles in grid
     uint32_t num_cols; //cols of tiles in grid
+    point tile_center(uint32_t row, uint32_t col) const;
 };
 
 class grid_finder {
