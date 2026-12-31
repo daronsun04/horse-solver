@@ -20,7 +20,7 @@ int main (int argc, char* argv[]) {
     std::cout << "see out.ppm for decoded image" << std::endl;
 
     grid_finder find_grid = grid_finder(decoded_image);
-    find_grid.display_gray_via_image("output/step2_grayscale_img");
+    find_grid.display_steps("output");
     std::cout << "see grid_finder_gray.ppm for grayscale image" << std::endl;
     return 0;
 }
