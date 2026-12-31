@@ -8,6 +8,14 @@ image::image(uint32_t width_, uint32_t height_, const std::vector<uint8_t>& data
     img = data_;
 }
 
+uint32_t image::get_width() {
+    return width;
+}
+
+uint32_t image::get_height() {
+    return height;
+}
+
 void image::display_image_ppm(std::string file_name) {
     file_name += ".ppm";
     std::ofstream out(file_name, std::ios::binary);

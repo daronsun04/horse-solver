@@ -11,6 +11,8 @@ class image {
         image() = default;
         image(uint32_t width_, uint32_t height_, const std::vector<uint8_t>& data_);
         void display_image_ppm(std::string file_name);
+        uint32_t get_width();
+        uint32_t get_height();
     private:
         std::vector<uint8_t> img;
         uint32_t width = 0;
