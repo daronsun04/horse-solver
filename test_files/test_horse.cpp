@@ -75,6 +75,31 @@ void test_display_images() {
     myThirdImage.display_image_ppm("block_rgb");
 }
 
+bool test_get_pixel() {
+    png_decoder myFirstDecoder;
+
+    image myFirstImage = myFirstDecoder.decode_png("test_files/puzzle2.png");
+    pixel myFirstPixel = myFirstImage.get_pixel(112, 210);
+    if(myFirstPixel.R != 61 || myFirstPixel.G != 129 || myFirstPixel.B != 87) {
+        return 0;
+    }
+
+    return 1;
+}
+
+bool test_set_pixel() {
+    png_decoder myFirstDecoder;
+
+    image myFirstImage = myFirstDecoder.decode_png("test_files/puzzle2.png");
+    myFirstImage.set_pixel(112, 210, 255, 0, 0);
+    pixel myFirstPixel = myFirstImage.get_pixel(112, 210);
+    myFirstImage.display_image_ppm("altered_set_pixel");
+    if(myFirstPixel.R == 255 || myFirstPixel.G == 0 || myFirstPixel.B == 0) {
+        return 1;
+    }
+    return 0;
+}
+
 int main() {
     if (!test_bit_reader()) {
         std::cerr << "[FAIL] test_bit_reader failed" << std::endl;
@@ -82,6 +107,13 @@ int main() {
     }
     if (!test_huffman()) {
         std::cerr << "[FAIL] test_huffman failed" << std::endl;
+        return 1;
+    }
+    if (!test_get_pixel()) {
+        std::cerr << "[FAIL] test_get_pixel failed" << std::endl;
+        return 1;
+    }if (!test_set_pixel()) {
+        std::cerr << "[FAIL] test_set_pixel failed" << std::endl;
         return 1;
     }
     std::cout << "[PASS] test horse pass self checking tests\n" << std::endl;
