@@ -67,12 +67,12 @@ void test_display_images() {
     //case color type = 6, bit depth 8
     image myFirstImage = myFirstDecoder.decode_png("test_files/puzzle.png");
     image mySecondImage = myFirstDecoder.decode_png("test_files/puzzle2.png");
-    myFirstImage.display_image_ppm("blocks");
-    mySecondImage.display_image_ppm("bear");
+    myFirstImage.display_image_ppm("test_output/blocks");
+    mySecondImage.display_image_ppm("test_output/bear");
 
     //case color type = 2, bit depth 8
     image myThirdImage = myFirstDecoder.decode_png("test_files/puzzle_rgb.png");
-    myThirdImage.display_image_ppm("block_rgb");
+    myThirdImage.display_image_ppm("test_output/block_rgb");
 }
 
 bool test_get_pixel() {
@@ -93,7 +93,7 @@ bool test_set_pixel() {
     image myFirstImage = myFirstDecoder.decode_png("test_files/puzzle2.png");
     myFirstImage.set_pixel(112, 210, 255, 0, 0);
     pixel myFirstPixel = myFirstImage.get_pixel(112, 210);
-    myFirstImage.display_image_ppm("altered_set_pixel");
+    myFirstImage.display_image_ppm("test_output/altered_set_pixel");
     if(myFirstPixel.R == 255 || myFirstPixel.G == 0 || myFirstPixel.B == 0) {
         return 1;
     }

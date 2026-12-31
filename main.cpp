@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include "png_decoder/png_decoder.h"
+#include "grid_finder/grid_finder.h"
 
 int main (int argc, char* argv[]) {
     if(argc < 2) {
@@ -15,7 +16,11 @@ int main (int argc, char* argv[]) {
         std::cerr << "could not decode this png" << std::endl;
         return 1;
     }
-    decoded_image.display_image_ppm("out");
+    decoded_image.display_image_ppm("output/decoded_img");
     std::cout << "see out.ppm for decoded image" << std::endl;
+
+    grid_finder find_grid = grid_finder(decoded_image);
+    find_grid.display_gray_via_image("output/grayscale_img");
+    std::cout << "see grid_finder_gray.ppm for grayscale image" << std::endl;
     return 0;
 }
