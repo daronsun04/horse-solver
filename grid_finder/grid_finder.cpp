@@ -3,6 +3,10 @@
 grid_finder::grid_finder(const image& im_with_grid) {
     im_width = im_with_grid.get_width();
     im_height = im_with_grid.get_height();
+    if(im_width < 2 || im_height < 2) {
+        std::cerr << "[ERROR] image is too small to have a grid" << std::endl;
+        return;
+    }
     gray_data.resize((size_t)im_width*(size_t)im_height, 0);
     for(uint32_t y = 0; y<im_height; y++) {
         for(uint32_t x = 0; x<im_width; x++) {
@@ -143,7 +147,7 @@ void grid_finder::display_steps(const std::string& folder_name) {
             }
         }
     }
-    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2d_marked_gray");
+    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2d_marked_grid");
 
     //mark the middle of the tiles
     uint32_t grid_num_cols = im_grid.num_cols;
@@ -158,7 +162,7 @@ void grid_finder::display_steps(const std::string& folder_name) {
             }
         }
     }
-    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2e_marked_gray");
+    marked_grayscale_img.display_image_ppm(folder_name+"/"+"step2e_marked_tiles");
 }
 
 point grid::tile_center(uint32_t row, uint32_t col) const {
@@ -168,9 +172,14 @@ point grid::tile_center(uint32_t row, uint32_t col) const {
 void grid_finder::filter_across() { //find vertical features
     filtered_across.resize((size_t)im_width*(size_t)im_height);
     for(uint32_t y = 0; y<im_height; y++) {
-        for(uint32_t x = 0; x<im_width-1; x++) {
-            int16_t filt_data = gray_data[y*im_width + x] - gray_data[y*im_width + x+1];
-            filtered_across[y*im_width + x] = filt_data;
+        for(uint32_t x = 0; x<im_width; x++) {
+            if(x == im_width-1) {
+                int16_t filt_data = gray_data[y*im_width + x] - gray_data[y*im_width + x-1];
+                filtered_across[y*im_width + x] = filt_data;
+            } else {
+                int16_t filt_data = gray_data[y*im_width + x] - gray_data[y*im_width + x+1];
+                filtered_across[y*im_width + x] = filt_data;
+            }
         }
     }
     return;
@@ -180,7 +189,7 @@ void grid_finder::filter_down() { //find horizontal features
     filtered_down.resize((size_t)im_width*(size_t)im_height);
     for(uint32_t y = 0; y<im_height; y++) {
         for(uint32_t x = 0; x<im_width; x++) {
-            int16_t filt_data = (y!=im_height-1) ? gray_data[y*im_width + x] - gray_data[(y+1)*im_width + x] : 0;
+            int16_t filt_data = (y!=im_height-1) ? gray_data[y*im_width + x] - gray_data[(y+1)*im_width + x] : gray_data[y*im_width + x] - gray_data[(y-1)*im_width + x];
             filtered_down[y*im_width + x] = filt_data;
         }
     }
