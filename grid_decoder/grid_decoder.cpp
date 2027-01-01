@@ -29,6 +29,8 @@ grid_decoder::grid_decoder(const image& not_cropped_img, const grid& gr) {
 
     //TODO make this smarter and actually correct, for now assume that 
     //grass is most common and water is 2nd most common
+    //find the horse first and then we know what the grass is since the horse is on grass
+    //then we can differentiate grass and water better
     tiles.resize(tile_colors.size());
     uint32_t best_count = 0;
     uint32_t best_color = 0;
