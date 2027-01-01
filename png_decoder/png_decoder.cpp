@@ -153,7 +153,7 @@ image png_decoder::decode_png(const std::string& path) {
         }
     }
 
-    //get name and length from image //TODO later also put data into actual image
+    //get name and length from image 
     std::string png_info = "";
     png_chunk curr_chunk = {"", 0};
 
@@ -288,6 +288,5 @@ image png_decoder::decode_png(const std::string& path) {
     // }
     // std::cout << std::endl;
 
-    //TODO return actual image lol
     return image(ihdr_inf.width, ihdr_inf.height, RGB);
 }
