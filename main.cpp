@@ -31,5 +31,8 @@ int main (int argc, char* argv[]) {
     
     std::cout << "see output for step 3" << std::endl;
 
+    std::cout << "printing text map" << std::endl;
+    decode_grid.draw_map();
+
     return 0;
 }
