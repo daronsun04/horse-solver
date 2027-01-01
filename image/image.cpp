@@ -16,6 +16,23 @@ uint32_t image::get_height() const {
     return height;
 }
 
+image image::crop(uint32_t x_top_left, uint32_t y_top_left, uint32_t crop_width, uint32_t crop_height) const {
+    if(crop_width == 0 || crop_height == 0 || crop_width > width || crop_height > height || x_top_left > width - crop_width || y_top_left > height - crop_height) {
+        std::cerr << "[ERROR] invalid crop parameter(s) " << std::endl;
+        return image{};
+    }
+
+    std::vector<uint8_t> cropped_data((size_t)(crop_width)*crop_height*3, 0);
+    image cropped_img = image(crop_width, crop_height, cropped_data);
+    for(uint32_t y = 0; y<crop_height; y++) {
+        for(uint32_t x = 0; x<crop_width; x++) {
+            pixel curr_pixel = get_pixel(x_top_left + x, y_top_left + y);
+            cropped_img.set_pixel(x, y, curr_pixel.R, curr_pixel.G, curr_pixel.B);
+        }
+    }
+    return cropped_img;
+}
+
 pixel image::get_pixel(uint32_t x, uint32_t y) const {
     if (x>= width || y>= height) {
         std::cerr << "get pixel coordinates are out of bounds" << std::endl;

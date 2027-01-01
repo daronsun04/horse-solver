@@ -21,6 +21,7 @@ class image {
         uint32_t get_height() const;
         pixel get_pixel(uint32_t x, uint32_t y) const;
         void set_pixel(uint32_t x, uint32_t y, uint8_t R, uint8_t G, uint8_t B);
+        image crop(uint32_t x_top_left, uint32_t y_top_left, uint32_t crop_width, uint32_t crop_height) const;
     private:
         std::vector<uint8_t> img;
         uint32_t width = 0;

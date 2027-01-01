@@ -2,6 +2,10 @@
 #include "../bit_reader/bit_reader.h"
 #include "../huffman/huffman.h"
 #include "../inflate/inflate.h"
+#include "../grid_finder/grid_finder.h"
+#include "../grid_decoder/grid_decoder.h"
+#include <iostream>
+#include <string>
 
 void test_read_png() {
     png_decoder myFirstDecoder;
@@ -94,10 +98,29 @@ bool test_set_pixel() {
     myFirstImage.set_pixel(112, 210, 255, 0, 0);
     pixel myFirstPixel = myFirstImage.get_pixel(112, 210);
     myFirstImage.display_image_ppm("test_output/altered_set_pixel");
-    if(myFirstPixel.R == 255 || myFirstPixel.G == 0 || myFirstPixel.B == 0) {
+    if(myFirstPixel.R == 255 && myFirstPixel.G == 0 && myFirstPixel.B == 0) {
         return 1;
     }
     return 0;
+}
+
+void test_get_tile() {
+    png_decoder myFirstDecoder;
+    image myFirstImage = myFirstDecoder.decode_png("test_files/day365_six_seven.png");
+
+    grid_finder myFirstGridFinder(myFirstImage);
+    
+    grid_decoder myFirstGridDecoder(myFirstImage , myFirstGridFinder.get_grid());
+    image plain_grass = myFirstGridDecoder.get_tile(0, 0);
+    plain_grass.display_image_ppm("test_output/tile/grass");
+    image honse = myFirstGridDecoder.get_tile(6, 6);
+    honse.display_image_ppm("test_output/tile/honse");
+    image unicorn = myFirstGridDecoder.get_tile(8, 3);
+    unicorn.display_image_ppm("test_output/tile/unicorn");
+    image portal = myFirstGridDecoder.get_tile(4, 8);
+    portal.display_image_ppm("test_output/tile/portal");
+    image water = myFirstGridDecoder.get_tile(3, 3);
+    water.display_image_ppm("test_output/tile/water");
 }
 
 int main() {
@@ -126,6 +149,9 @@ int main() {
 
     std::cout << "\nrunning test display images: " << std::endl;
     test_display_images();
+
+    std::cout << "\nrunning test get tiles: " << std::endl;
+    test_get_tile();
 
     return 0;
 }

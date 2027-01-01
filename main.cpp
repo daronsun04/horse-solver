@@ -2,6 +2,7 @@
 #include <string>
 #include "png_decoder/png_decoder.h"
 #include "grid_finder/grid_finder.h"
+#include "grid_decoder/grid_decoder.h"
 
 int main (int argc, char* argv[]) {
     if(argc < 2) {
@@ -23,5 +24,12 @@ int main (int argc, char* argv[]) {
     grid_finder find_grid = grid_finder(decoded_image);
     find_grid.display_steps("output");
     std::cout << "see output for step 2" << std::endl;
+
+    std::cout << "cropping + decoding grid " << std::endl;
+    grid_decoder decode_grid = grid_decoder(decoded_image, find_grid.get_grid());
+    decode_grid.display_decoded_grid("output");
+    
+    std::cout << "see output for step 3" << std::endl;
+
     return 0;
 }
